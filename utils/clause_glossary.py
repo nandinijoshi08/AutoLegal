@@ -1,5 +1,15 @@
 from google import genai
 import json 
+import os
+from dotenv import load_dotenv
+
+
+def _create_genai_client():
+    load_dotenv()
+    api_key = os.getenv("GEMINI_API_KEY")
+    if not api_key:
+        raise RuntimeError("GEMINI_API_KEY is not set. Add it to the .env file.")
+    return genai.Client(api_key=api_key)
 
 # method to load glossary JSON file
 def load_glossary():
@@ -11,7 +21,7 @@ def load_glossary():
  
 # method to generate summary of uploaded contract
 def generate_summary(contract_text):
-    client = genai.Client(api_key = "your_gemini_api_key")
+    client = _create_genai_client()
 
     prompt = f"""
     Summarize the following contract into plain English for a non-lawyer. Just return the summary.
@@ -28,6 +38,6 @@ def generate_summary(contract_text):
     """
 
     response = client.models.generate_content(
-        model="gemini-2.5-flash",
+        model="gemini-3.5-flash-lite",
         contents= {prompt})
     return response.text

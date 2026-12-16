@@ -1,5 +1,15 @@
 import re
+import os
 from google import genai
+from dotenv import load_dotenv
+
+
+def _create_genai_client():
+    load_dotenv()
+    api_key = os.getenv("GEMINI_API_KEY")
+    if not api_key:
+        raise RuntimeError("GEMINI_API_KEY is not set. Add it to the .env file.")
+    return genai.Client(api_key=api_key)
 
 # method to extract clauses from contract for detection
 def split_into_clauses(text: str) -> list:
@@ -21,12 +31,12 @@ def split_into_clauses(text: str) -> list:
 
 # clause detection method
 def classify_clause(clause_text: str) -> str:
-    client = genai.Client(api_key = "your_gemini_api_key")
+    client = _create_genai_client()
     prompt = f"You are a legal assistant. Your task is to identify the type of legal clause provided.\n Please respond with only the clause type, such as 'Confidentiality Clause' or 'Indemnity Clause'.\n\n Clause: {clause_text}."
 
     try:
         response = client.models.generate_content(
-            model="gemini-2.5-flash",
+            model="gemini-3.5-flash-lite",
             contents= {prompt}
         )
         return response.text
